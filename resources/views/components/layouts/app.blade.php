@@ -18,88 +18,147 @@
     <body class="font-sans antialiased text-gray-900 bg-white">
         <!-- Navigation -->
         <nav class="sticky top-4 z-50 flex items-center justify-between py-4 px-8 border border-white/50 max-w-7xl mx-auto w-[95%] bg-white/60 backdrop-blur-lg shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-2xl">
-            <!-- Logo -->
-            <div class="flex items-center">
+            <!-- Left: Logo -->
+            <div class="flex items-center flex-shrink-0">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
                     <img src="{{ asset('src/Logo(Nama).svg') }}" alt="Mental Guide" class="h-8 w-auto">
                 </a>
             </div>
 
-            <!-- Links -->
-            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-[#0c5959]">
-                <a href="#" class="hover:text-teal-700 transition-colors">Home</a>
-                <a href="#" class="hover:text-teal-700 transition-colors">Consultation</a>
-                <a href="#" class="hover:text-teal-700 transition-colors">News</a>
-                <a href="#" class="hover:text-teal-700 transition-colors">InnerPeace</a>
-                <a href="#" class="hover:text-teal-700 transition-colors">About</a>
+            <!-- Center: Nav links -->
+            <div class="flex-1 flex justify-center">
+                <div id="main-nav-links" class="hidden md:flex items-center gap-8 text-sm font-medium text-[#0c5959]">
+                <a href="{{ route('dashboard') }}" class="hover:text-teal-700 transition-colors {{ request()->routeIs('dashboard') ? 'font-bold underline underline-offset-4' : '' }}">Home</a>
+
+                @auth
+                    @if(auth()->user()->role === 'doctor')
+                        <a href="{{ route('doctor.schedules.index') }}" class="hover:text-teal-700 transition-colors {{ request()->routeIs('doctor.schedules.*') ? 'font-bold underline underline-offset-4' : '' }}">Kelola Jadwal</a>
+                    @else
+                        <a href="{{ route('consultation.index') }}" class="hover:text-teal-700 transition-colors {{ request()->routeIs('consultation.*') ? 'font-bold underline underline-offset-4' : '' }}">Konsultasi</a>
+                    @endif
+                @else
+                    <a href="{{ route('consultation.index') }}" class="hover:text-teal-700 transition-colors {{ request()->routeIs('consultation.*') ? 'font-bold underline underline-offset-4' : '' }}">Konsultasi</a>
+                @endauth
+
+                <a href="{{ route('news.index') }}" class="hover:text-teal-700 transition-colors {{ request()->routeIs('news.*') ? 'font-bold underline underline-offset-4' : '' }}">News</a>
+                <a href="{{ route('innerpeace.index') }}" class="hover:text-teal-700 transition-colors {{ request()->routeIs('innerpeace.index') ? 'font-bold underline underline-offset-4' : '' }}">InnerPeace</a>
+                <a href="{{ route('about') }}" class="hover:text-teal-700 transition-colors {{ request()->routeIs('about') ? 'font-bold underline underline-offset-4' : '' }}">Tentang Kami</a>
+
+                </div>
             </div>
 
-            <!-- Auth -->
-            <div class="flex items-center">
+            <!-- Right: Auth + Mobile Toggle -->
+            <div class="flex items-center gap-3">
                 @auth
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" class="hidden md:block">
                         @csrf
-                        <button type="submit" class="bg-[#0c5959] hover:bg-[#0a4747] text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors">
-                            Logout
-                        </button>
+                        <button type="submit" class="bg-[#0c5959] hover:bg-[#0a4747] text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors">Logout</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="bg-[#0c5959] hover:bg-[#0a4747] text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors">
-                        Log in
-                    </a>
+                    <a href="{{ route('login') }}" class="hidden md:inline-block bg-[#0c5959] hover:bg-[#0a4747] text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors">Log in</a>
                 @endauth
+
+                <button id="main-nav-toggle" class="md:hidden p-2 rounded-lg bg-white/60 backdrop-blur hover:bg-white/70 text-[#0c5959]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
             </div>
         </nav>
+
+        <!-- Mobile menu panel (appears under navbar) -->
+        <div id="mobile-menu" class="hidden md:hidden max-w-7xl mx-auto w-[95%] mt-3 bg-white/90 backdrop-blur-lg rounded-2xl shadow-lg px-4 py-4">
+            <div class="flex flex-col gap-2">
+                <a href="{{ route('dashboard') }}" class="block py-2 px-3 rounded hover:bg-gray-50 {{ request()->routeIs('dashboard') ? 'font-bold' : '' }}">Home</a>
+
+                @auth
+                    @if(auth()->user()->role === 'doctor')
+                        <a href="{{ route('doctor.schedules.index') }}" class="block py-2 px-3 rounded hover:bg-gray-50 {{ request()->routeIs('doctor.schedules.*') ? 'font-bold' : '' }}">Kelola Jadwal</a>
+                    @else
+                        <a href="{{ route('consultation.index') }}" class="block py-2 px-3 rounded hover:bg-gray-50 {{ request()->routeIs('consultation.*') ? 'font-bold' : '' }}">Consultation</a>
+                    @endif
+                @else
+                    <a href="{{ route('consultation.index') }}" class="block py-2 px-3 rounded hover:bg-gray-50 {{ request()->routeIs('consultation.*') ? 'font-bold' : '' }}">Consultation</a>
+                @endauth
+
+                <a href="{{ route('news.index') }}" class="block py-2 px-3 rounded hover:bg-gray-50 {{ request()->routeIs('news.*') ? 'font-bold' : '' }}">News</a>
+                <a href="{{ route('innerpeace.index') }}" class="block py-2 px-3 rounded hover:bg-gray-50 {{ request()->routeIs('innerpeace.index') ? 'font-bold' : '' }}">InnerPeace</a>
+                <a href="{{ route('about') }}" class="block py-2 px-3 rounded hover:bg-gray-50 {{ request()->routeIs('about') ? 'font-bold' : '' }}">Tentang Kami</a>
+
+                <div class="border-t border-gray-100 mt-2 pt-3">
+                    @auth
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="w-full text-left bg-[#0c5959] hover:bg-[#0a4747] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">Logout</button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="block w-full text-center bg-[#0c5959] hover:bg-[#0a4747] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">Log in</a>
+                    @endauth
+                </div>
+            </div>
+        </div>
+
+        <script>
+            (function(){
+                var btn = document.getElementById('main-nav-toggle');
+                var mobile = document.getElementById('mobile-menu');
+                if(btn && mobile){
+                    btn.addEventListener('click', function(){
+                        mobile.classList.toggle('hidden');
+                    });
+                }
+            })();
+        </script>
 
         <main>
             {{ $slot }}
         </main>
-        
+
         <!-- Footer area -->
-        <footer class="bg-[#0c5959] text-white py-12 px-10">
+        <footer class="bg-[#0c5959] text-white py-12 px-6">
             <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
-                <div class="col-span-1 md:col-span-1">
-                    <div class="flex items-center gap-2 mb-4">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
                         <div class="bg-white p-1 rounded-sm flex items-center justify-center">
-                            <img src="{{ asset('src/Logo.svg') }}" alt="JobHive" class="w-6 h-6">
+                            <img src="{{ asset('src/Logo.svg') }}" alt="Mental Guide" class="w-8 h-8">
                         </div>
-                        <span class="font-bold text-xl tracking-tight">JobHive</span>
+                        <div>
+                            <div class="font-bold text-lg">Mental Guide</div>
+
+                        </div>
                     </div>
-                    <p class="text-xs text-white/70 leading-relaxed pr-4">
-                        Discover peace and inner balance with the help of AI that understands you. Explore your mental health journey today.
+                    <p class="text-xs text-white/70 leading-relaxed pr-2">
+                        Didukung oleh Mental Guide membantu kamu memahami kondisi emosional, memantau suasana hati, dan mendapatkan dukungan kesehatan mental untuk menjalani hari dengan lebih tenang dan seimbang.
                     </p>
                 </div>
-                
+
                 <div>
-                    <h4 class="font-semibold mb-4 text-sm">AI Training</h4>
+                    <h4 class="font-semibold mb-4 text-sm">Konsultasi</h4>
                     <ul class="text-xs text-white/70 space-y-2">
-                        <li><a href="#" class="hover:text-white transition-colors">Model Guidelines</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Speaking</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Data Collection</a></li>
+                        <li><a href="{{ route('consultation.index') }}" class="hover:text-white transition-colors">Konsultasi</a></li>
+                        <li><a href="{{ route('consultation.history') }}" class="hover:text-white transition-colors">Riwayat Konsultasi</a></li>
                     </ul>
                 </div>
-                
+
                 <div>
-                    <h4 class="font-semibold mb-4 text-sm">Company</h4>
+                    <h4 class="font-semibold mb-4 text-sm">InnerPeace</h4>
                     <ul class="text-xs text-white/70 space-y-2">
-                        <li><a href="#" class="hover:text-white transition-colors">CV Templates</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">CV Check</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Statistics</a></li>
+                        <li><a href="{{ route('innerpeace.index') }}" class="hover:text-white transition-colors">MoodTracker</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">AI Mood Tracker</a></li>
+                        <li><a href="{{ route('about') }}" class="hover:text-white transition-colors">Pembelajaran</a></li>
                     </ul>
                 </div>
-                
+
                 <div>
-                    <h4 class="font-semibold mb-4 text-sm">Learning Path</h4>
+                    <h4 class="font-semibold mb-4 text-sm">Tes Kesehatan Mental</h4>
                     <ul class="text-xs text-white/70 space-y-2">
-                        <li><a href="#" class="hover:text-white transition-colors">Jobs</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Skill Trainer</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Personality Test</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Tes Kecemasan</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Tes Depresi</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Tes Stres</a></li>
                     </ul>
                 </div>
             </div>
-            
+
             <div class="max-w-7xl mx-auto mt-12 pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between">
-                <p class="text-xs text-white/50">&copy; 2024. All rights reserved.</p>
+                <p class="text-xs text-white/50">&copy; {{ date('Y') }} Mental Guide — Semua hak dilindungi.</p>
                 <div class="flex gap-4 mt-4 md:mt-0">
                     <a href="#" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>

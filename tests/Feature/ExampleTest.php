@@ -14,6 +14,7 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        // Root route redirects guests to login (302), so we assert redirect.
+        $response->assertStatus(302);
     }
 }

@@ -77,10 +77,18 @@
                         @enderror
                     </div>
 
-                    <div class="mb-8">
+                    <div class="mb-4">
                         <x-forms.label for="password">Password</x-forms.label>
                         <x-forms.input id="password" type="password" name="password" placeholder="Masukkan Password" required />
                         @error('password')
+                            <p class="text-red-500 text-[13px] mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="mb-8">
+                        <x-forms.label for="phone_number">No. Handphone (WhatsApp)</x-forms.label>
+                        <x-forms.input id="phone_number" type="text" name="phone_number" placeholder="Contoh: 081234567890" required value="{{ old('phone_number') }}" />
+                        @error('phone_number')
                             <p class="text-red-500 text-[13px] mt-1">{{ $message }}</p>
                         @enderror
                     </div>
@@ -99,6 +107,10 @@
                 <div class="mt-8 text-center text-[15px]">
                     <p class="text-[#0c5959] mb-3">
                         Sudah punya akun? <a href="/login" class="font-bold hover:underline">Login sekarang</a>
+                    </p>
+
+                    <p class="text-[#0c5959] mb-3">
+                        Apakah Anda seorang profesional? <a href="/register/doctor" class="font-bold text-[#207a7a] hover:underline">Daftar sebagai Dokter</a>
                     </p>
                     
                     <p class="text-[12px] text-[#5a8e8e] mt-6 leading-relaxed max-w-[90%] mx-auto">
